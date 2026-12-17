@@ -3,25 +3,25 @@
 <title>CREATE · 产线图谱</title><style>/*STYLE*/</style></head>
 <body>
 <header>
-  <div class="brand"><button id="menu" title="切换产线目录" data-icon="menu"></button><b>CREATE</b><span>产线图谱</span></div>
+  <div class="brand"><button id="menu" title="切换产线目录" data-en-title="Toggle catalog" data-icon="menu"></button><b>CREATE</b><span id="brandTitle" data-en="Production Line Atlas">产线图谱</span></div>
   <div class="search">
     <i data-icon="search"></i>
     <input id="q" aria-label="搜索物品" autocomplete="off" placeholder="搜索物品、工艺或 ID" spellcheck="false" role="combobox" aria-controls="results" aria-expanded="false">
     <kbd>/</kbd><div id="results" role="listbox" hidden></div>
   </div>
-  <div class="right"><span class="version">6.0.6 <i> / </i> 1.21.1</span><button id="settings" data-icon="sliders" title="视图设置"></button></div>
+  <div class="right"><span class="version">6.0.6 <i> / </i> 1.21.1</span><button id="saveMenu" class="save-menu" title="存档" data-en-title="Manage saves" aria-haspopup="dialog"><span>存档 1</span></button><button id="settings" data-icon="sliders" title="视图设置" data-en-title="Settings"></button></div>
 </header>
 <main>
   <aside>
-    <div class="aside-title">产线目录<small id="total"></small><button id="closeMenu" data-icon="x" title="关闭"></button></div>
-    <div id="filters"><button class="chosen">全部</button><button>可再生</button><button>已建</button></div>
+    <div class="aside-title"><span data-en="Production Lines">产线目录</span><small id="total"></small><button id="closeMenu" data-icon="x" title="关闭" data-en-title="Close"></button></div>
+    <div id="filters"><button class="chosen" data-en="All">全部</button><button data-en="Buildable">可建造</button><button data-en="Producible">可生产物品</button></div>
     <nav id="catalog"></nav><div id="progress"></div>
   </aside>
   <section>
     <div class="bar">
-      <button id="back" data-icon="back" title="返回上一步"></button>
-      <div id="heading"></div><button id="star" title="标记已建"></button>
-      <div class="spacer"></div><button id="reset" hidden>重置路线</button>
+      <button id="back" data-icon="back" title="返回上一步" data-en-title="Go back"></button>
+      <div id="heading"></div><button id="star"></button>
+      <div class="spacer"></div><button id="reset" hidden data-en="Reset route">重置路线</button>
       <button id="recipes" class="boxed"></button>
     </div>
     <div id="batch"></div>
@@ -29,18 +29,18 @@
       <div id="world"></div>
     </div>
     <div class="tools">
-      <div class="legend"><span>无限源</span><span>外部供给</span><span>目标</span></div>
+      <div class="legend"><span data-en="Unlimited">无限源</span><span data-en="External supply">外部供给</span><span data-en="Target">目标</span></div>
       <div class="spacer"></div>
-      <button id="minus" title="缩小" data-icon="minus"></button><button id="zoom" title="原始大小"></button><button id="plus" title="放大" data-icon="plus"></button>
-      <button id="fit" title="适应画布" data-icon="fit"></button>
+      <button id="minus" title="缩小" data-en-title="Zoom out" data-icon="minus"></button><button id="zoom" title="原始大小" data-en-title="Actual size"></button><button id="plus" title="放大" data-en-title="Zoom in" data-icon="plus"></button>
+      <button id="fit" title="适应画布" data-en-title="Fit to canvas" data-icon="fit"></button>
     </div>
     <footer>
-      <div class="calc"><b>目标产量</b><div class="amount"><button id="less" data-icon="minus" title="减少"></button><input id="qty" aria-label="目标产量" inputmode="numeric" value="1"><button id="more" data-icon="plus" title="增加"></button></div><span id="unit"></span>
+      <div class="calc"><b data-en="Output">目标产量</b><div class="amount"><button id="less" data-icon="minus" title="减少" data-en-title="Decrease"></button><input id="qty" aria-label="目标产量" inputmode="numeric" value="1"><button id="more" data-icon="plus" title="增加" data-en-title="Increase"></button></div><span id="unit"></span>
         <div class="spacer"></div><button id="list"></button></div>
       <div id="materials"></div>
     </footer>
   </section>
 </main>
-<dialog><div class="dialog-title"><h2></h2><button id="close" data-icon="x" title="关闭"></button></div><div id="contents"></div></dialog>
-<script>let DATA=/*DATA*/, ICON=/*ICON*/;try{const saved=localStorage.getItem('lines.data');if(saved)DATA=JSON.parse(saved)}catch{}</script>
+<dialog aria-labelledby="dialogTitle"><div class="dialog-title"><h2 id="dialogTitle"></h2><button id="close" data-icon="x" title="关闭" data-en-title="Close"></button></div><div id="contents"></div></dialog>
+<script>let DATA=/*DATA*/, ICON=/*ICON*/;</script>
 <script>/*PLANNER*/</script><script>/*APP*/</script></body></html>

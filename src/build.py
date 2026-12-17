@@ -8,4 +8,5 @@ for key,file in [('STYLE','style.css'),('DATA','data.json'),('ICON','icons.json'
     if file.endswith('.json'):content=json.dumps(json.loads(content),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
     if key=='APP':content=read('layout.js')+'\n'+content
     html=html.replace('/*'+key+'*/',content)
-(root.parent/'output/create-lines.html').write_text(html)
+for dest in (root.parent, root.parent/'output'):
+    (dest/'create-lines.html').write_text(html)

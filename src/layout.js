@@ -1,6 +1,6 @@
 // Long edges receive their own lane through each intermediate column.
-function layout(target,plans,gap=62,vertical=false) {
-  const nodes={}, cols=[], width=vertical?132:144, height=vertical?144:132;
+function layout(target,plans,gap=62,vertical=false,cardWidth=144) {
+  const nodes={}, cols=[], width=vertical?160:cardWidth, height=vertical?cardWidth:160;
   function discover(id,level){
     if(nodes[id]?.level>=level)return;
     nodes[id]={id,level,up:[],down:[]};
@@ -54,6 +54,19 @@ function layout(target,plans,gap=62,vertical=false) {
       }
       for(const g of groups)for(const n of g.list)n.y=n.offset+g.sum/g.list.length;
     }
+  }
+  // Keep outputs made by the same recipe beside one another in their layer.
+  for(const col of cols){
+    const groups=new Map();
+    for(const n of col){
+      const key=n.id?plans[n.id].r.key:'@'+n.via;
+      if(!groups.has(key))groups.set(key,[]);
+      groups.get(key).push(n);
+    }
+    const ordered=[...groups.values()].sort((a,b)=>mean(a,n=>n.y)-mean(b,n=>n.y));
+    col.splice(0,col.length,...ordered.flatMap(g=>g.sort((a,b)=>a.y-b.y)));
+    let y=-col.reduce((sum,n)=>sum+size(n),0)/2;
+    for(const n of col){n.y=y+size(n)/2;y+=size(n)}
   }
   const all=cols.flat(), min=Math.min(...all.map(n=>n.y-(n.id?height/2:3)));
   for(const n of all){n.x=(cols.length-1-n.level)*(width+gap);n.y=Math.round(n.y-min)}

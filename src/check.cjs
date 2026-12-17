@@ -1,6 +1,19 @@
 const assert=require('node:assert/strict'), data=require('./data.json'),icons=require('./icons.json');
 const p=require('./planner')(data), layout=require('./layout');
 const cost=(id,n=1,plans=p.defaults)=>p.calculate(id,n,plans);
+const cement=cost('createdieselgenerators:white_cement');
+assert(cement.sources['minecraft:white_concrete_powder']>0);
+assert(p.defaults['createdieselgenerators:white_cement'].external>0);
+assert.equal(p.defaults['minecraft:iron_nugget'].r.key,'splashing/gravel#0');
+assert(p.defaults['minecraft:iron_nugget'].r.outputs.some(o=>o.id==='minecraft:flint'));
+assert(Object.values(data.items).every(i=>i.name&&i.en&&i.name!==i.en));
+const spear=data.recipes.find(r=>r.key==='cataclysm/ancient_spear#sequenced_assembly');
+assert(spear.inputs['minecraft:chiseled_sandstone']&&spear.inputs['cataclysm:ancient_metal_ingot']);
+const spearPlan=p.solve({'cataclysm:ancient_spear':spear.key});
+const spearRoute=cost('cataclysm:ancient_spear',1,spearPlan);
+for(const id of Object.keys(spear.inputs))assert(spearRoute.ids.has(id),id);
+const rolling=p.options['createaddition:gold_wire'].find(r=>r.key==='createaddition/rolling/gold_plate');
+assert(rolling&&rolling.mod==='createaddition');
 assert.deepEqual(cost('minecraft:iron_ingot').sources,{'minecraft:cobblestone':72});
 assert.equal(cost('minecraft:quartz',4).sources['minecraft:cobblestone'],8);
 assert.equal(cost('minecraft:stone').sources['minecraft:cobblestone'],1);
@@ -21,10 +34,21 @@ for(const id of Object.keys(data.items)){
     if(!plans[id]){blocked.push(r.key);continue}
     const c=cost(id,64,plans),g=layout(id,plans);
     assert.equal(c.ids.size,g.nodes.length);
+    const columns=Object.groupBy(g.nodes,n=>n.x);
+    for(const col of Object.values(columns)){
+      const byRecipe=Object.groupBy(col.filter(n=>n.id),n=>plans[n.id].r.key);
+      for(const sameStep of Object.values(byRecipe).filter(group=>group.length>1)){
+        const ys=sameStep.map(n=>n.y).sort((a,b)=>a-b);
+        const columnYs=col.map(n=>n.y).sort((a,b)=>a-b);
+        assert.equal(columnYs.filter(y=>y>=ys[0]&&y<=ys.at(-1)).length,ys.length,'same-step outputs should stay together');
+      }
+    }
     assert(Object.values(c.sources).every(n=>Number.isFinite(n)&&n>0));
     for(const a of g.nodes) {
       const ra=plans[a.id].r;
-      assert(ra.source||Object.keys(ra.inputs).length);
+      if(ra.op==='drilling'){
+        assert(ra.vein && plans[a.id].external>0);
+      }else assert(ra.source||Object.keys(ra.inputs).length,ra.key);
       for(const k of Object.keys(ra.inputs))assert(g.nodes.find(b=>b.id===k).x<a.x);
       for(const b of g.nodes)if(a!==b)assert(Math.abs(a.x-b.x)>=g.width||Math.abs(a.y-b.y)>=g.height,id);
     }

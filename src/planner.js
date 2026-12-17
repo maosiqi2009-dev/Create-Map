@@ -20,7 +20,7 @@ function makePlanner({items, recipes}) {
   // A positive cost for each operation leaves unseeded recycling loops unreachable.
   // Prefer a completely renewable plan, then minimise external inputs, then work.
   function rank(r,plans) {
-    let external = r.source && !r.renewable ? 1 : 0;
+    let external = (r.source && !r.renewable) || r.vein ? 1 : 0;
     let work = r.penalty + (r.source ? 0 : 1);
     for (const id of Object.keys(r.inputs)) {
       if (!plans[id]) return null;
@@ -46,7 +46,18 @@ function makePlanner({items, recipes}) {
     }
     return plans;
   }
-  const defaults=solve();
+  // Missing ingredients are external inputs, not a reason to drop their downstream recipes.
+  function externalInput(id) {
+    options[id].push({key:'@'+id,id,inputs:{},yield:1,source:'外部供给',renewable:false,penalty:0});
+  }
+  for(const id of ids) if(!options[id].length) externalInput(id);
+  let defaults=solve();
+  // An unseeded conversion loop can still be browsed. Never add fallbacks for pinned plans.
+  const unresolved=ids.filter(id=>!defaults[id]);
+  if(unresolved.length){
+    for(const id of unresolved) externalInput(id);
+    defaults=solve();
+  }
   for (const list of Object.values(options)) list.sort((a,b)=>{
     const l=rank(a,defaults),r=rank(b,defaults);
     return l&&r ? compare(l,r) : Number(!l)-Number(!r);
